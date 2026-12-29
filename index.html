@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cat-egories</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:          #2b1f14;
+    --felt:        #4a3728;
+    --felt-dark:   #3a2a1e;
+    --card-bg:     #fdf6e3;
+    --card-border: #c8a96e;
+    --card-shadow: rgba(0,0,0,0.45);
+    --text-dark:   #2b1f14;
+    --gold:        #c8a96e;
+    --gold-light:  #e8d5a3;
+    --pile-border: #7a5c3e;
+    --card-w: min(90px, calc((100vw - 56px) / 5));
+    --card-h: calc(var(--card-w) * 0.85);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 20% 20%, #3d2a18 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, #1e1208 0%, transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg opacity='0.045' fill='%23c8a96e'%3E%3Cellipse cx='38' cy='22' rx='7' ry='9'/%3E%3Cellipse cx='58' cy='16' rx='6' ry='8'/%3E%3Cellipse cx='76' cy='22' rx='6' ry='8'/%3E%3Cellipse cx='90' cy='36' rx='6' ry='8' transform='rotate(30 90 36)'/%3E%3Cellipse cx='57' cy='52' rx='18' ry='22' transform='rotate(-5 57 52)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: auto, auto, 120px 120px;
+    font-family: 'Lora', serif;
+    min-height: 100vh;
+    color: var(--card-bg);
+    user-select: none;
+  }
+
+  #shell {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 8px 40px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0 10px;
+  }
+
+  h1 {
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    letter-spacing: 0.01em;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+
+  .header-btns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  #attempt-counter {
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  #redeal-counter {
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  #redeal-counter.warn  { color: #e8875a; }
+  #redeal-counter.empty { color: #a04040; }
+
+  button {
+    font-family: 'Lora', serif;
+    background: var(--felt);
+    color: var(--gold-light);
+    border: 1.5px solid var(--gold);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  button:hover  { background: var(--felt-dark); }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.4; cursor: default; }
+
+  #msg {
+    font-size: 0.78rem;
+    color: var(--gold-light);
+    min-height: 1.1em;
+    text-align: center;
+    font-style: italic;
+    opacity: 0.8;
+    margin-bottom: 8px;
+  }
+
+  #draw-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  #waste-fan {
+    position: relative;
+    width: var(--card-w);
+    height: var(--card-h);
+    flex-shrink: 0;
+  }
+
+  #foundation-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  #tableau {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .tableau-col {
+    width: var(--card-w);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pile-slot {
+    width: var(--card-w);
+    height: var(--card-h);
+    flex-shrink: 0;
+    border-radius: 8px;
+    border: 2px dashed var(--pile-border);
+    background: rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.58rem;
+    color: var(--pile-border);
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.5;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .pile-slot:hover {
+    border-color: var(--gold);
+    background: rgba(200,169,110,0.1);
+  }
+  .pile-slot.depleted {
+    border-color: #6a3030;
+    color: #6a3030;
+    cursor: default;
+  }
+  .pile-slot.depleted:hover { border-color: #6a3030; background: none; }
+
+  .card {
+    width: var(--card-w);
+    height: var(--card-h);
+    border-radius: 8px;
+    border: 1.5px solid var(--card-border);
+    box-shadow: 2px 3px 8px var(--card-shadow);
+    cursor: pointer;
+    flex-shrink: 0;
+    overflow: hidden;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .card:hover        { transform: translateY(-2px); box-shadow: 2px 6px 14px var(--card-shadow); }
+  .card.selected     { outline: 2.5px solid var(--gold-light); outline-offset: 1px; transform: translateY(-5px); }
+  .card.unselectable { cursor: default; }
+  .card.unselectable:hover { transform: none; box-shadow: 2px 3px 8px var(--card-shadow); }
+  .card.waste-ghost  { cursor: default; pointer-events: none; }
+  .card.waste-ghost:hover { transform: none; box-shadow: 2px 3px 8px var(--card-shadow); }
+
+  .card-back {
+    width: 100%; height: 100%;
+    background: var(--felt);
+    background-image: repeating-linear-gradient(
+      45deg, transparent, transparent 4px,
+      rgba(200,169,110,0.12) 4px, rgba(200,169,110,0.12) 5px
+    );
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; color: var(--gold);
+  }
+  .card-back::after { content: ''; }
+
+  .card-face {
+    width: 100%; height: 100%;
+    background: var(--card-bg);
+    display: flex; align-items: center; justify-content: center;
+    padding: 3px;
+  }
+  .card-name {
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: clamp(0.6rem, 1.9vw, 0.82rem);
+    font-weight: 400;
+    color: var(--text-dark);
+    text-align: center;
+    line-height: 1.2;
+    word-break: break-word;
+    hyphens: auto;
+  }
+  .card-name.small { font-size: clamp(0.52rem, 1.6vw, 0.7rem); }
+
+  .card-emoji {
+    width: 100%; height: 100%;
+    background: var(--card-bg);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-emoji-glyph { font-size: clamp(1.6rem, 4.5vw, 2.2rem); line-height: 1; }
+
+  /* Flag emoji slightly smaller so they render cleanly */
+  .card-emoji-glyph.flag { font-size: clamp(1.2rem, 3.5vw, 1.7rem); }
+
+  .card-foundation-label {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 3px; gap: 1px;
+  }
+  .card-foundation-label .card-name {
+    font-family: 'Roboto Condensed', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    font-size: clamp(0.55rem, 1.7vw, 0.78rem);
+    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  }
+  .card-foundation-label .found-emoji { font-size: clamp(1.1rem, 3.2vw, 1.4rem); line-height: 1; }
+
+  .foundation-wrap {
+    position: relative;
+    width: var(--card-w);
+    flex-shrink: 0;
+  }
+  .foundation-badge {
+    position: absolute;
+    bottom: 4px; right: 5px;
+    background: rgba(0,0,0,0.48);
+    color: #fff;
+    font-size: 0.58rem;
+    padding: 1px 4px;
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  .tableau-col .card + .card        { margin-top: -50px; }
+  .tableau-col .face-up + .face-up  { margin-top: -42px; }
+
+  #completed-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 10px;
+    min-height: 24px;
+  }
+  .completed-chip {
+    font-size: 0.65rem;
+    font-family: 'Roboto Condensed', sans-serif;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 20px;
+    color: #fff;
+    opacity: 0.9;
+    letter-spacing: 0.03em;
+  }
+
+  #end-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(20,10,5,0.88); z-index: 100;
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 12px;
+  }
+  #end-overlay.show { display: flex; }
+
+  #end-overlay h2 {
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 3rem;
+    font-weight: 700;
+    text-shadow: 0 0 30px rgba(200,169,110,0.6);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  #end-overlay h2.win-title { color: var(--gold-light); }
+  #end-overlay h2.lose-title { color: #e8875a; }
+
+  .overlay-sub {
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 1.5rem;
+    color: var(--gold);
+    text-align: center;
+  }
+  .overlay-detail {
+    font-family: 'Lora', serif;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--gold-light);
+    opacity: 0.75;
+    text-align: center;
+  }
+  .overlay-btns  { display: flex; gap: 12px; }
+
+  /* Settings panel */
+  #settings-panel {
+    display: none;
+    background: var(--felt-dark);
+    border: 1.5px solid var(--gold);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 0 0 10px;
+    gap: 10px;
+    flex-direction: column;
+  }
+  #settings-panel.open { display: flex; }
+  .settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-family: 'Lora', serif;
+    font-size: 0.85rem;
+    color: var(--gold-light);
+  }
+  .toggle-btn {
+    font-family: 'Roboto Condensed', sans-serif;
+    font-size: 1rem;
+    padding: 3px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--gold);
+    background: var(--felt);
+    color: var(--gold-light);
+    cursor: pointer;
+    min-width: 52px;
+    text-align: center;
+    transition: background 0.15s;
+  }
+  .toggle-btn.on  { background: #3a5a3a; color: #a8d8a8; border-color: #a8d8a8; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+</style>
+</head>
+<body>
+<div id="shell">
+  <header>
+    <h1>🐈 Cat-egories</h1>
+    <div class="header-btns">
+      <span id="redeal-counter">↺ 2</span>
+      <span id="attempt-counter">Attempt 1</span>
+      <button id="restart-btn" disabled>↺ Restart</button>
+      <button id="new-btn">New Game</button>
+      <button id="settings-btn">⚙️</button>
+    </div>
+  </header>
+  <div id="settings-panel">
+    <div class="settings-row">
+      <span>🔊 Sound effects</span>
+      <button class="toggle-btn on" id="sfx-toggle">On</button>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:center;padding:4px 0 10px;">
+    <button id="undo-btn" disabled>↩ Undo last move</button>
+  </div>
+
+  <div id="msg"></div>
+  <div id="completed-row"></div>
+
+  <div id="draw-row">
+    <div id="stock"></div>
+    <div id="waste-fan"></div>
+  </div>
+
+  <div id="foundation-row"></div>
+  <div id="tableau"></div>
+</div>
+
+<div id="end-overlay">
+  <h2 id="overlay-title"></h2>
+  <div class="overlay-sub" id="overlay-sub"></div>
+  <div class="overlay-detail" id="overlay-detail"></div>
+  <div class="overlay-btns" id="overlay-btns"></div>
+</div>
+
+<script>
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+
+// Cards whose text needs the smaller size class
+// Single-word names that are still too long for normal font size
+const LONG_NAMES = new Set([
+  'Thunderstorm','Hephaestus','Leonberger','Tortoiseshell','Hefeweizen',
+  'Cassiopeia','Constellations','Tchaikovsky',
+  'Profiterole','Cosmopolitan','Kilimanjaro','Hammerhead','Backgammon',
+]);
+
+function nameClass(name) {
+  // Multi-word names get a line break so don't need small font
+  if (name.includes(' ')) return 'card-name';
+  return (name.length > 10 || LONG_NAMES.has(name)) ? 'card-name small' : 'card-name';
+}
+
+// Render a name, inserting a <br> at the first space for multi-word names
+function setName(el, name) {
+  if (name.includes(' ')) {
+    el.innerHTML = name.replace(' ', '<br>');
+  } else {
+    el.textContent = name;
+  }
+}
+
+// Is this card's name a flag emoji (regional indicator sequence)?
+function isFlag(str) {
+  return /\p{Regional_Indicator}/u.test(str);
+}
+
+// ─── CATEGORY POOL ───────────────────────────────────────────────────────────
+
+const ALL_CATEGORIES = [
+  // ── Original 8 ──────────────────────────────────────────────────────────────
+  { id:'animals',       label:'Zodiac Animals', color:'#8B4513', emoji:false,
+    cards:['Dog','Horse','Goat','Snake','Rooster','Rat'] },
+  { id:'teas',          label:'Teas',          color:'#4a7c59', emoji:false,
+    cards:['Darjeeling','Oolong','Tisane','Rooibos'] },
+  { id:'apples',        label:'Apples',        color:'#c0392b', emoji:false,
+    cards:['Granny Smith','Ambrosia','Gala','Macintosh','Golden Delicious','Pink Lady'] },
+  { id:'breakfast',     label:'Breakfast',     color:'#d4860b', emoji:false,
+    cards:['Eggs','Pancakes','Waffles','Orange Juice','Omelette','Oatmeal','Coffee','Cereal'] },
+  { id:'colours',       label:'Colours',       color:'#2471a3', emoji:false,
+    cards:['Red','Green','White','Blue','Pink','Orange','Black'] },
+  { id:'classes',       label:'Classes',       color:'#1a6b4a', emoji:false,
+    cards:['Biology','History','Physics','Drama','Art','Band','Social Studies'] },
+  { id:'publications',  label:'Publications',  color:'#7d6608', emoji:false,
+    cards:['Newspaper','Magazine','Novel','Journal'] },
+  // ── Wave 2 ───────────────────────────────────────────────────────────────────
+  { id:'flowers',       label:'Flowers',       color:'#b03a6e', emoji:false,
+    cards:['Rose','Dahlia','Peony','Marigold','Foxglove','Poppy'] },
+  { id:'cheeses',       label:'Cheeses',       color:'#c9a227', emoji:false,
+    cards:['Brie','Gouda','Manchego','Gruyère','Halloumi'] },
+  { id:'months',        label:'Months',        color:'#4a6fa5', emoji:false,
+    cards:['January','April','July','September','October','December'] },
+  { id:'weather',       label:'Weather',       color:'#5b7fa6', emoji:false,
+    cards:['Fog','Thunderstorm','Drizzle','Blizzard','Heatwave'] },
+  { id:'birds',         label:'Birds',         color:'#2e6b5e', emoji:false,
+    cards:['Heron','Finch','Magpie','Raven','Kingfisher','Lark','Robin'] },
+  { id:'mushrooms',     label:'Mushrooms',     color:'#7a5230', emoji:false,
+    cards:['Chanterelle','Porcini','Morel','Shiitake','Oyster'] },
+  // ── Wave 3 ───────────────────────────────────────────────────────────────────
+  { id:'pasta',         label:'Pasta',         color:'#c8860a', emoji:false,
+    cards:['Rigatoni','Orzo','Fusilli','Linguine','Rotini','Vermicelli'] },
+  { id:'dances',        label:'Dances',        color:'#a0396a', emoji:false,
+    cards:['Waltz','Foxtrot','Tango','Polka','Merengue'] },
+  { id:'gemstones',     label:'Gemstones',     color:'#6a3f9c', emoji:false,
+    cards:['Amethyst','Onyx','Citrine','Garnet','Tourmaline'] },
+  { id:'poets',         label:'Poets',         color:'#3a6b52', emoji:false,
+    cards:['Keats','Dickinson','Neruda','Rumi','Sappho'] },
+  { id:'fonts',         label:'Fonts',         color:'#555555', emoji:false,
+    cards:['Garamond','Helvetica','Futura','Palatino','Bodoni'] },
+  { id:'boats',         label:'Boats',         color:'#1a5f8a', emoji:false,
+    cards:['Canoe','Schooner','Kayak','Skiff','Galleon','Dinghy'] },
+  { id:'spices',        label:'Spices',        color:'#b85c1a', emoji:false,
+    cards:['Cardamom','Turmeric','Sumac','Caraway','Paprika','Mace'] },
+  { id:'clouds',        label:'Clouds',        color:'#7a9ab5', emoji:false,
+    cards:['Cumulus','Stratus','Cirrus','Nimbus'] },
+  { id:'fabrics',       label:'Fabrics',       color:'#8a6a9a', emoji:false,
+    cards:['Velvet','Linen','Cashmere','Chiffon','Tweed'] },
+  { id:'cocktails',     label:'Cocktails',     color:'#c0392b', emoji:false,
+    cards:['Negroni','Gimlet','Sidecar','Daiquiri','Spritz'] },
+  { id:'islands',       label:'Islands',       color:'#1a8a6a', emoji:false,
+    cards:['Corsica','Zanzibar','Hokkaido','Borneo','Crete','Skye'] },
+  { id:'philosophers',  label:'Philosophers',  color:'#4a4a8a', emoji:false,
+    cards:['Hume','Spinoza','Arendt','Camus','Locke'] },
+  { id:'breads',        label:'Breads',        color:'#c8a020', emoji:false,
+    cards:['Brioche','Focaccia','Sourdough','Injera','Baguette','Tortilla','Pita','Lavash','Irish Soda'] },
+  { id:'cardgames',     label:'Card Games',    color:'#2a6a3a', emoji:false,
+    cards:['Pinochle','Canasta','Cribbage','Euchre','Whist'] },
+  { id:'trees',         label:'Trees',         color:'#3a6a2a', emoji:false,
+    cards:['Larch','Rowan','Baobab','Cypress','Hornbeam','Cedar','Pine','Alder','Fir','Spruce'] },
+  { id:'knots',         label:'Knots',         color:'#8a5a2a', emoji:false,
+    cards:['Bowline','Sheepshank','Reef','Cleat','Halfhitch'] },
+  { id:'monsters',      label:'Mythical Creatures', color:'#5a2a6a', emoji:false,
+    cards:['Basilisk','Wendigo','Kelpie','Selkie','Yeti','Ghoul','Mermaid','Unicorn','Pegasus','Sphynx'] },
+  { id:'moons',         label:'Moons',         color:'#5a5a8a', emoji:false,
+    cards:['Titan','Callisto','Europa','Ganymede','Triton','Oberon'] },
+  // ── Wave 4 — word ────────────────────────────────────────────────────────────
+  { id:'currencies',    label:'Currencies',    color:'#2a7a3a', emoji:false,
+    cards:['Peso','Krona','Dinar','Euro','Zloty'] },
+  { id:'roads',         label:'Roads',         color:'#5a5a5a', emoji:false,
+    cards:['Street','Avenue','Highway','Way','Boulevard'] },
+  { id:'phobias',       label:'Phobias',       color:'#8a2a2a', emoji:false,
+    cards:['Heights','Spiders','Darkness','13'] },
+  { id:'constellations',label:'Constellations',color:'#2a3a7a', emoji:false,
+    cards:['Orion','Lyra','Cassiopeia','Draco','Hydra','Vela','Ursa Major'] },
+  { id:'whiskey',       label:'Whiskey',       color:'#b8600a', emoji:false,
+    cards:['Rye','Bourbon','Scotch','Blended','Single Malt'] },
+  { id:'beer',          label:'Beer',          color:'#d4860b', emoji:false,
+    cards:['Pale Ale','IPA','Stout','Porter','Hefeweizen','Fruit Sour','Brown Ale','Pilsner','Lager'] },
+  { id:'catcolours',    label:'Cat Colours',   color:'#8a5a2a', emoji:false,
+    cards:['Tabby','Tortoiseshell','Calico','Tuxedo','Cow Cat','Torbie'] },
+  { id:'seasons',       label:'Seasons',       color:'#2a8a5a', emoji:false,
+    cards:['Summer','Winter','Autumn','Spring'] },
+  { id:'wine',          label:'Wine',          color:'#7a2a4a', emoji:false,
+    cards:['Pinot Noir','Pinot Gris','Chardonnay','Malbec','Viognier','Riesling','Merlot','Sauvignon Blanc','Vidal'] },
+  { id:'oceans',        label:'Oceans',        color:'#1a4a8a', emoji:false,
+    cards:['Pacific','Atlantic','Arctic','Indian'] },
+  { id:'citrus',        label:'Citrus',        color:'#c8a020', emoji:false,
+    cards:['Lemon','Lime','Grapefruit','Yuzu','Tangerine','Clementine','Kumquat'] },
+  // ── Emoji categories ─────────────────────────────────────────────────────────
+  { id:'e_animals',      label:'Animals 🐾',    color:'#8B4513', emoji:true,
+    cards:['🐘','🦫','🦝','🐊','🦦','🦒'] },
+  { id:'e_fruit',        label:'Fruit',          color:'#c0392b', emoji:true,
+    cards:['🍎','🍓','🍒','🍑','🍍'] },
+  { id:'e_landvehicles', label:'Land Vehicles',  color:'#2471a3', emoji:true,
+    cards:['🚙','🏍️','🚐','🚜'] },
+  { id:'e_sports',       label:'Sports',         color:'#1a6b4a', emoji:true,
+    cards:['⚽','🏀','🎾','🏒','🏈','🏐','🥌'] },
+  { id:'e_food',         label:'Food',           color:'#d4860b', emoji:true,
+    cards:['🍕','🍜','🌮','🍣'] },
+  { id:'e_music',        label:'Music',          color:'#9b5fa5', emoji:true,
+    cards:['🎸','🎺','🎻','🎷','🪕','🪗','🎹'] },
+  { id:'e_tools',        label:'Tools',          color:'#7a5230', emoji:true,
+    cards:['🔨','🪚','🔧','🪛','🗜️'] },
+  { id:'e_hands',        label:'Hands',          color:'#c8a227', emoji:true,
+    cards:['👋','👆','🤙','🫵','✌️','🤏','🖖','🫰','🤟'] },
+  { id:'e_hearts',       label:'Hearts',         color:'#a03060', emoji:true,
+    cards:['🖤','💛','💜','🧡','💚','💙','🩷','🤍'] },
+  { id:'e_buildings',    label:'Buildings',      color:'#5a5a7a', emoji:true,
+    cards:['🏰','🏯','🏥','🏫','🏭','🏢'] },
+  { id:'e_ocean',        label:'Ocean',          color:'#1a6b8a', emoji:true,
+    cards:['🐋','🦑','🐠','🦀','🦭'] },
+  { id:'e_bugs',         label:'Insects',        color:'#3a6a2a', emoji:true,
+    cards:['🐛','🦗','🪲','🦟','🦋','🐝'] },
+  { id:'e_hats',         label:'Hats',           color:'#4a3a2a', emoji:true,
+    cards:['🎩','🎓','⛑️','🪖','👑'] },
+  { id:'e_clocks',       label:'Clocks',         color:'#5a5a5a', emoji:true,
+    cards:['⏰','⌚','⏳','🕰️'] },
+  { id:'e_light',        label:'Light',          color:'#c8a020', emoji:true,
+    cards:['🕯️','🔦','🪔','💡'] },
+  { id:'e_celebrations', label:'Celebrations',   color:'#9b5fa5', emoji:true,
+    cards:['🎉','🎊','🥂','🎈','🎇'] },
+  { id:'e_drinks',       label:'Drinks',         color:'#2a5a8a', emoji:true,
+    cards:['🧋','🧃','🍺','🍷','🥃','🍸','🍹','☕','🥛'] },
+  { id:'e_baked',        label:'Baked Goods',    color:'#c8860a', emoji:true,
+    cards:['🍞','🥧','🍰','🥯','🥖','🍪','🧁','🥐','🥨'] },
+  { id:'e_candy',        label:'Candy',          color:'#c06080', emoji:true,
+    cards:['🍭','🍬','🍫'] },
+  { id:'e_countries',    label:'Countries',      color:'#3a6a9a', emoji:true,
+    cards:['🇦🇺','🇧🇷','🇳🇴','🇧🇸','🇸🇰','🇲🇫','🇱🇧','🇮🇪','🇬🇪','🇨🇦'] },
+  { id:'e_sky',          label:'Sky',            color:'#6a8aaa', emoji:true,
+    cards:['🌅','🌠','🌃','🌄','🌌','🌇','🏙️','🎑'] },
+  { id:'e_fantasy',      label:'Fantasy',        color:'#6a3a8a', emoji:true,
+    cards:['🧙','🐉','🧚','🔮','🧝','🧞'] },
+  { id:'e_farm',         label:'Farm Animals',   color:'#8a7a2a', emoji:true,
+    cards:['🐄','🐖','🐓','🐑','🦃','🐎','🫏'] },
+  { id:'e_clothes',      label:'Clothes',        color:'#7a4a6a', emoji:true,
+    cards:['👗','🧥','👚','🩳','👖','🧣','🧦'] },
+  { id:'e_office',       label:'Office Supplies',color:'#4a6a4a', emoji:true,
+    cards:['✏️','📎','📏','🖊️','📌','📋','🗃️'] },
+  { id:'e_outdoors',     label:'Outdoors',       color:'#2a6a4a', emoji:true,
+    cards:['🏕️','🎣','🧗','🏄','🤿','🎿','🪃'] },
+  { id:'e_money',        label:'Money',          color:'#2a7a3a', emoji:true,
+    cards:['💰','💳','🪙','💵','💹','🤑','💸'] },
+  { id:'e_transport',    label:'Transport',      color:'#3a4a7a', emoji:true,
+    cards:['✈️','🚢','🚁','🛸','🚡','🛶'] },
+  { id:'e_veg',          label:'Vegetables',     color:'#3a7a3a', emoji:true,
+    cards:['🥒','🥦','🥔','🫜','🧅','🧄'] },
+  { id:'e_meat',         label:'Meat',           color:'#8a2a2a', emoji:true,
+    cards:['🥓','🥩','🍗','🍖'] },
+  { id:'e_crafts',       label:'Crafts',         color:'#7a4a8a', emoji:true,
+    cards:['🖌️','🖍️','🪡','🧶'] },
+  { id:'e_astrology',    label:'Astrology',      color:'#4a2a7a', emoji:true,
+    cards:['♈','♎','♒','♉','♐','♊'] },
+  { id:'e_professions',  label:'Professions',    color:'#3a5a7a', emoji:true,
+    cards:['👷','🧑‍🚒','🧑‍🏭','🧑‍🔧','🧑‍⚕️','🧑‍🔬','🧑‍✈️','🧑‍🏫','🧑‍⚖️','🧑‍🍳','🧑‍🌾'] },
+  { id:'e_cold',         label:'Cold',           color:'#6a8aaa', emoji:true,
+    cards:['🧊','🥶','🏔️','☃️','❄️','🌨️'] },
+  { id:'e_signs',        label:'Signs',          color:'#8a2a2a', emoji:true,
+    cards:['🛑','🚧','🚏','💈','⛔','🚸','Ⓜ️','🚻'] },
+  { id:'e_bathroom',     label:'Bathroom',       color:'#2a6a8a', emoji:true,
+    cards:['🛁','🚽','🧻','🪠','🧴','🪥','🪒','🧼'] },
+  { id:'e_bears',        label:'Bears',          color:'#5a3a2a', emoji:true,
+    cards:['🐻','🐻‍❄️','🐨','🐼'] },
+  { id:'e_globes',       label:'Globes',         color:'#2a5a3a', emoji:true,
+    cards:['🌍','🌎','🌏'] },
+  { id:'e_amusement',    label:'Amusement Park', color:'#8a3a6a', emoji:true,
+    cards:['🎡','🎠','🎪','🤡','🎢'] },
+  { id:'canada',        label:'Canada',        color:'#c0392b', emoji:false,
+    cards:['Yukon','Alberta','Ontario','Quebec','Nunavut','Nova Scotia','Manitoba','PEI'] },
+  { id:'dogbreeds',     label:'Dog Breeds',    color:'#8a5a2a', emoji:false,
+    cards:['Poodle','Retriever','Malamute','Shiba Inu','Maltese','Yorkie','Mastiff','Spaniel','Beagle','Collie','Boxer'] },
+  { id:'composers',     label:'Composers',     color:'#4a3a7a', emoji:false,
+    cards:['Handel','Vivaldi','Schubert','Brahms','Chopin','Debussy','Mozart','Tchaikovsky'] },
+  { id:'rivers',        label:'Rivers',        color:'#2a5a7a', emoji:false,
+    cards:['Nile','Thames','Ganges','Yangtze','Tigris','Danube','Volga','Zambezi','Mekong'] },
+  { id:'greekgods',     label:'Greek Gods',    color:'#7a5a2a', emoji:false,
+    cards:['Zeus','Hera','Ares','Hermes','Hephaestus','Demeter','Dionysus','Artemis','Persephone'] },
+  { id:'languages',     label:'Languages',     color:'#2a6a5a', emoji:false,
+    cards:['Swahili','Mandarin','Bengali','Punjabi','Tagalog','Yoruba','Catalan','Amharic','Quechua'] },
+  // ── New word categories ───────────────────────────────────────────────────────
+  { id:'herbs',            label:'Herbs',            color:'#3a6b52', emoji:false,
+    cards:['Basil','Thyme','Rosemary','Sage','Dill','Tarragon','Cilantro','Chervil'] },
+  { id:'planets',          label:'Planets',          color:'#4a4a8a', emoji:false,
+    cards:['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'] },
+  { id:'fish',             label:'Fish',             color:'#1a5f8a', emoji:false,
+    cards:['Salmon','Tuna','Cod','Halibut','Mackerel','Sardine','Trout','Perch'] },
+  { id:'painters',         label:'Painters',         color:'#8a2a5a', emoji:false,
+    cards:['Monet','Picasso','Vermeer','Kahlo','Hopper','Klimt','Basquiat','Warhol'] },
+  { id:'boardgames',       label:'Board Games',      color:'#2a5a3a', emoji:false,
+    cards:['Chess','Scrabble','Monopoly','Risk','Clue','Backgammon','Othello','Go'] },
+  { id:'noodles',          label:'Noodles',          color:'#c8860a', emoji:false,
+    cards:['Ramen','Udon','Soba','Pho','Laksa','Chow Mein','Saimin'] },
+  { id:'cocktails2',       label:'Cocktails II',     color:'#8a2a2a', emoji:false,
+    cards:['Mojito','Martini','Manhattan','Old Fashioned','Cosmopolitan','Paloma','Bellini','Aperol'] },
+  { id:'architecture',     label:'Architecture',     color:'#5a5a5a', emoji:false,
+    cards:['Gothic','Baroque','Brutalist','Modernist','Tudor','Palladian','Deco'] },
+  { id:'mountains',        label:'Mountains',        color:'#4a6a8a', emoji:false,
+    cards:['Everest','Kilimanjaro','Denali','Aconcagua','Fuji','Elbrus','Blanc'] },
+  { id:'desserts',         label:'Desserts',         color:'#9b5fa5', emoji:false,
+    cards:['Tiramisu','Pavlova','Baklava','Churro','Mochi','Profiterole','Panna Cotta','Tarte Tatin'] },
+  { id:'sharks',           label:'Sharks',           color:'#2a5a7a', emoji:false,
+    cards:['Hammerhead','Mako','Thresher','Nurse','Leopard','Bull','Tiger'] },
+  { id:'softdrinks',       label:'Soft Drinks',      color:'#4a8a5a', emoji:false,
+    cards:['Cola','Tonic','Lemonade','Cream Soda','Root Beer','Ginger Beer','Seltzer'] },
+  { id:'africancountries', label:'African Countries',color:'#8a5a2a', emoji:false,
+    cards:['Kenya','Ethiopia','Ghana','Morocco','Tanzania','Senegal','Rwanda'] },
+  { id:'fabrics2',         label:'Fabrics II',       color:'#7a5a8a', emoji:false,
+    cards:['Organza','Muslin','Damask','Satin','Felt','Mohair','Jacquard'] },
+  { id:'dances2',          label:'Dances II',        color:'#a0396a', emoji:false,
+    cards:['Salsa','Samba','Rumba','Bachata','Jive','Quickstep','Viennese','Lindy Hop'] },
+  // ── New emoji categories ──────────────────────────────────────────────────────
+  { id:'e_weather2',       label:'Weather II',       color:'#5b7fa6', emoji:true,
+    cards:['🌈','☀️','⛅','🌦️','🌧️','⛈️','🌪️'] },
+  { id:'e_tropfruit',      label:'Tropical Fruit',   color:'#c0392b', emoji:true,
+    cards:['🍊','🍋','🍇','🍈','🍉','🍌','🍐','🫐'] },
+  { id:'e_seacreatures',   label:'Sea Creatures',    color:'#1a6b8a', emoji:true,
+    cards:['🦈','🐙','🦞','🦪','🐡','🦐','🐬','🐟'] },
+  { id:'e_birds2',         label:'Birds II',         color:'#2e6b5e', emoji:true,
+    cards:['🦅','🦉','🦚','🦜','🐧','🦢','🦩','🕊️'] },
+  { id:'e_bigcats',        label:'Big Cats',         color:'#8B4513', emoji:true,
+    cards:['🦁','🐯','🐆','🐅','🐈\u200d⬛'] },
+  { id:'e_space',          label:'Space',            color:'#3a3a7a', emoji:true,
+    cards:['🚀','🛰️','🪐','☄️','🌙','🌟','🔭'] },
+  { id:'e_flora',          label:'Flora',            color:'#3a6a2a', emoji:true,
+    cards:['🌴','🎋','🌳','🎄','🍀','🍁','🍂','🌾'] },
+  { id:'e_faces',          label:'Faces',            color:'#c8a020', emoji:true,
+    cards:['😀','😂','🥹','😍','🤔','😮','😴','🥳'] },
+  { id:'e_sportsequip',    label:'Sports Equipment', color:'#1a6b4a', emoji:true,
+    cards:['⛳','🎱','🏓','🏸','🥊','🥋','🎯'] },
+  { id:'e_tech',           label:'Tech',             color:'#555555', emoji:true,
+    cards:['💻','🖥️','🖱️','⌨️','📱','💾','📡','🔋'] },
+  { id:'e_worldflags',     label:'World Flags',      color:'#3a4a7a', emoji:true,
+    cards:['🇯🇵','🇩🇪','🇫🇷','🇮🇹','🇿🇦','🇮🇳','🇨🇳','🇲🇽','🇬🇧'] },
+  { id:'e_gems',           label:'Gems',             color:'#6a3f9c', emoji:true,
+    cards:['💎','💍','💠','🏅','🥇'] },
+  { id:'e_sound',          label:'Sound',            color:'#9b5fa5', emoji:true,
+    cards:['🎵','🎶','🎼','🎤','🎧','🎙️'] },
+  { id:'e_kitchen',        label:'Kitchen',          color:'#d4860b', emoji:true,
+    cards:['🍳','🥘','🫕','🥗','🫙','🔪','🧂'] },
+  { id:'e_magic',          label:'Magic',            color:'#5a2a6a', emoji:true,
+    cards:['🪄','✨','💫','🧿','🪬','🎴'] },
+
+];
+
+const NUM_COLS      = 5;
+const CATS_PER_GAME = 14;
+const DRAW_COUNT    = 3;
+const MAX_REDEALS   = 2;
+
+function shuffle(arr) {
+  const a=arr.slice();
+  for (let i=a.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function pickCategories() {
+  return shuffle(ALL_CATEGORIES).slice(0,CATS_PER_GAME);
+}
+
+function buildDeck(cats) {
+  const deck=[];
+  for (const cat of cats) {
+    deck.push({ type:'foundation', cat:cat.id, name:cat.label, color:cat.color, isEmoji:cat.emoji });
+    for (const name of cat.cards)
+      deck.push({ type:'word', cat:cat.id, name, color:cat.color, isEmoji:cat.emoji });
+  }
+  return deck;
+}
+
+// ─── SETTINGS ────────────────────────────────────────────────────────────────
+
+const Settings = {
+  sfx: true,
+};
+
+// ─── AUDIO ───────────────────────────────────────────────────────────────────
+
+const Audio = (() => {
+  let ctx = null;
+  function getCtx() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  // ── Sound effects ────────────────────────────────────────────────────────────
+
+  function flick() {
+    if (!Settings.sfx) return;
+    try {
+      const c = getCtx();
+      const buf = c.createBuffer(1, c.sampleRate * 0.08, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1);
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const filter = c.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1800, c.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(400, c.currentTime + 0.07);
+      filter.Q.value = 0.8;
+      const gain = c.createGain();
+      gain.gain.setValueAtTime(0.18, c.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.08);
+      src.connect(filter); filter.connect(gain); gain.connect(c.destination);
+      src.start(); src.stop(c.currentTime + 0.08);
+    } catch(e) {}
+  }
+
+  function shuffle() {
+    if (!Settings.sfx) return;
+    try {
+      const count = 7;
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const c = getCtx();
+          const buf = c.createBuffer(1, c.sampleRate * 0.06, c.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let j = 0; j < data.length; j++) data[j] = (Math.random() * 2 - 1);
+          const src = c.createBufferSource();
+          src.buffer = buf;
+          const filter = c.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 1200 + Math.random() * 800;
+          filter.Q.value = 1.2;
+          const gain = c.createGain();
+          gain.gain.setValueAtTime(0.12, c.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.06);
+          src.connect(filter); filter.connect(gain); gain.connect(c.destination);
+          src.start(); src.stop(c.currentTime + 0.06);
+        }, i * 55 + Math.random() * 20);
+      }
+    } catch(e) {}
+  }
+
+  function ding() {
+    if (!Settings.sfx) return;
+    try {
+      const c = getCtx();
+      const freqs = [880, 1108, 1320];
+      freqs.forEach((freq, i) => {
+        setTimeout(() => {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0, c.currentTime);
+          gain.gain.linearRampToValueAtTime(0.22, c.currentTime + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.7);
+          osc.connect(gain); gain.connect(c.destination);
+          osc.start(); osc.stop(c.currentTime + 0.7);
+        }, i * 80);
+      });
+    } catch(e) {}
+  }
+
+  function fanfare() {
+    if (!Settings.sfx) return;
+    try {
+      const c = getCtx();
+      const notes = [523, 659, 784, 1047, 1319];
+      notes.forEach((freq, i) => {
+        setTimeout(() => {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = i === notes.length - 1 ? 'sine' : 'triangle';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0, c.currentTime);
+          gain.gain.linearRampToValueAtTime(0.2, c.currentTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + (i === notes.length - 1 ? 1.4 : 0.5));
+          osc.connect(gain); gain.connect(c.destination);
+          osc.start(); osc.stop(c.currentTime + 1.5);
+        }, i * 110);
+      });
+    } catch(e) {}
+  }
+
+  return { flick, shuffle, ding, fanfare };
+})();
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+
+let initialDeal=null;
+let stock=[], waste=[], foundations=[], tableau=[];
+let completed=[], activeCategories=[];
+let history=[], selected=null, attempts=1, redealsLeft=MAX_REDEALS;
+
+function snap() {
+  return JSON.parse(JSON.stringify({stock,waste,foundations,tableau,completed,attempts,redealsLeft}));
+}
+
+function pushHistory() {
+  history.push(snap());
+  if (history.length>80) history.shift();
+  document.getElementById('undo-btn').disabled=false;
+}
+
+function undo() {
+  if (!history.length) return;
+  const p=history.pop();
+  stock=p.stock; waste=p.waste; foundations=p.foundations;
+  tableau=p.tableau; completed=p.completed; attempts=p.attempts; redealsLeft=p.redealsLeft;
+  selected=null;
+  if (!history.length) document.getElementById('undo-btn').disabled=true;
+  render();
+}
+
+function newGame() {
+  activeCategories=pickCategories();
+  const deck=shuffle(buildDeck(activeCategories));
+  const deal=dealFromDeck(deck);
+  initialDeal={
+    cats: activeCategories.map(c=>c.id),
+    tableau: JSON.parse(JSON.stringify(deal.tableau)),
+    stock:   JSON.parse(JSON.stringify(deal.stock)),
+  };
+  applyDeal(deal, 1);
+  hideOverlay();
+}
+
+function dealFromDeck(deck) {
+  const t=[];
+  for (let i=0;i<NUM_COLS;i++) {
+    const col=[];
+    for (let j=0;j<=i;j++) col.push({card:deck.pop(),faceUp:j===i});
+    t.push(col);
+  }
+  return { tableau:t, stock:deck.map(c=>({card:c,faceUp:false})) };
+}
+
+function applyDeal(deal, attemptNum) {
+  tableau=JSON.parse(JSON.stringify(deal.tableau));
+  stock=JSON.parse(JSON.stringify(deal.stock));
+  waste=[]; foundations=[null,null,null,null];
+  completed=[]; attempts=attemptNum; redealsLeft=MAX_REDEALS;
+  history=[]; selected=null;
+  gameOver=false; completionPending=0;
+  document.getElementById('undo-btn').disabled=true;
+  document.getElementById('restart-btn').disabled=false;
+  setMsg(''); render();
+}
+
+function restartGame() {
+  if (!initialDeal) return;
+  if (attempts >= 9) { newGame(); return; }
+  activeCategories=ALL_CATEGORIES
+    .filter(c=>initialDeal.cats.includes(c.id))
+    .sort((a,b)=>initialDeal.cats.indexOf(a.id)-initialDeal.cats.indexOf(b.id));
+  hideOverlay();
+  applyDeal(initialDeal, attempts + 1);
+}
+
+// ─── RULES ───────────────────────────────────────────────────────────────────
+
+function isSameCatRun(ci,idx) {
+  const col=tableau[ci];
+  if (idx>=col.length) return false;
+  const cat=col[idx].card.cat;
+  for (let i=idx;i<col.length;i++) {
+    if (!col[i].faceUp||col[i].card.cat!==cat) return false;
+  }
+  return true;
+}
+
+function canRunToFoundation(run,i) {
+  const slot=foundations[i];
+  const bottom=run[0];
+  if (!slot) return bottom.type==='foundation';
+  return run.every(c=>c.type==='word'&&c.cat===slot.cat);
+}
+
+function canPlaceOnTableau(card,ci) {
+  const col=tableau[ci];
+  if (!col.length) return true;
+  const top=col[col.length-1];
+  return top.faceUp&&top.card.cat===card.cat;
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────────────────────────
+
+function removeSelected() {
+  if (selected.from==='waste') {
+    waste.pop();
+  } else {
+    tableau[selected.col].splice(selected.idx);
+    const col=tableau[selected.col];
+    if (col.length&&!col[col.length-1].faceUp) col[col.length-1].faceUp=true;
+  }
+}
+
+function deselect() { selected=null; render(); }
+
+function drawFromStock() {
+  if (!stock.length) {
+    if (!waste.length) { setMsg('No cards left to draw.'); return; }
+    if (redealsLeft<=0) { setMsg('No redeals remaining!'); return; }
+    pushHistory();  redealsLeft--;
+    stock=waste.slice().reverse().map(e=>({card:e.card,faceUp:false}));
+    waste=[];
+    Audio.shuffle();
+    // Don't trigger lose yet — player still has this redeal to play through
+  } else {
+    pushHistory(); 
+    const toDraw=Math.min(DRAW_COUNT,stock.length);
+    for (let i=0;i<toDraw;i++) {
+      const e=stock.pop(); e.faceUp=true; waste.push(e);
+    }
+    Audio.flick();
+    // If that draw emptied the stock and no redeals remain, this is the last playable card
+    // — lose fires only after the player has played through the waste
+  }
+  selected=null; render();
+  checkWin(); checkLose();
+}
+
+function doPlaceFoundation(i) {
+  const run=selected.run||[selected.card];
+  if (!canRunToFoundation(run,i)) { setMsg("Can't place that here."); deselect(); return; }
+  pushHistory(); 
+  if (!foundations[i]) foundations[i]={cat:run[0].cat,cards:[]};
+  for (const card of run) foundations[i].cards.push(card);
+  removeSelected(); selected=null;
+  Audio.flick();
+  checkComplete(i); render(); checkWin(); checkLose();
+}
+
+function checkComplete(i) {
+  const slot=foundations[i]; if (!slot) return;
+  const cat=activeCategories.find(c=>c.id===slot.cat);
+  if (slot.cards.length===cat.cards.length+1) {
+    setMsg(`${cat.label} complete! 🎉`);
+    completed.push({label:cat.label,color:cat.color});
+    Audio.ding();
+    completionPending++;
+    setTimeout(()=>{
+      foundations[i]=null;
+      completionPending--;
+      render();
+      checkWin();
+    }, 950);
+  }
+}
+
+function doPlaceTableau(ci) {
+  const card=selected.card;
+  if (!canPlaceOnTableau(card,ci)) { setMsg("Can't place that here."); deselect(); return; }
+  pushHistory(); 
+  if (selected.from==='tableau') {
+    const run=tableau[selected.col].splice(selected.idx);
+    tableau[ci].push(...run);
+    const src=tableau[selected.col];
+    if (src.length&&!src[src.length-1].faceUp) src[src.length-1].faceUp=true;
+  } else {
+    tableau[ci].push({card,faceUp:true});
+    waste.pop();
+  }
+  Audio.flick();
+  selected=null; render(); checkWin(); checkLose();
+}
+
+// True win: no cards remain in stock, waste, or tableau.
+// Foundations may still be animating their clear — that's fine.
+function allCardsPlaced() {
+  return !stock.length && !waste.length && tableau.every(c=>!c.length);
+}
+
+// Strict win: everything gone including foundations (used for lose-check exclusion)
+function checkWinSilent() {
+  return allCardsPlaced() && foundations.every(f=>f===null);
+}
+
+let gameOver=false;
+let completionPending=0; // counts foundation completions currently animating
+
+function hasAnyValidMove() {
+  if (stock.length) return true;
+  if (waste.length && redealsLeft>0) return true;
+
+  const topCards=[];
+  if (waste.length) topCards.push({ card:waste[waste.length-1].card, from:'waste' });
+  for (let ci=0;ci<tableau.length;ci++) {
+    const col=tableau[ci];
+    for (let idx=0;idx<col.length;idx++) {
+      if (isSameCatRun(ci,idx)) topCards.push({ card:col[idx].card, from:'tableau', ci });
+    }
+  }
+  for (const { card } of topCards) {
+    for (let i=0;i<4;i++) {
+      if (canRunToFoundation([card],i)) return true;
+    }
+  }
+  for (const { card, from, ci:srcCi } of topCards) {
+    for (let ci=0;ci<tableau.length;ci++) {
+      if (from==='tableau' && ci===srcCi) continue;
+      if (canPlaceOnTableau(card,ci)) return true;
+    }
+  }
+  return false;
+}
+
+function showOverlay({ title, titleClass, sub, detail, buttons }) {
+  document.getElementById('overlay-title').textContent = title;
+  document.getElementById('overlay-title').className = titleClass;
+  document.getElementById('overlay-sub').textContent = sub || '';
+  document.getElementById('overlay-detail').textContent = detail || '';
+  const btns = document.getElementById('overlay-btns');
+  btns.innerHTML = '';
+  buttons.forEach(({label, action}) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.addEventListener('click', action);
+    btns.appendChild(b);
+  });
+  document.getElementById('end-overlay').classList.add('show');
+}
+
+function hideOverlay() {
+  document.getElementById('end-overlay').classList.remove('show');
+}
+
+function checkWin() {
+  if (gameOver) return;
+  if (!allCardsPlaced()) return;
+  gameOver = true;
+  Audio.fanfare();
+  setTimeout(() => {
+    if (attempts === 1) {
+      showOverlay({
+        title: 'Purrfection! 😻',
+        titleClass: 'win-title',
+        sub: null,
+        detail: null,
+        buttons: [{ label: 'New Game', action: newGame }],
+      });
+    } else {
+      showOverlay({
+        title: 'You win! 😺',
+        titleClass: 'win-title',
+        sub: `Solved on attempt ${attempts}`,
+        detail: null,
+        buttons: [{ label: 'New Game', action: newGame }],
+      });
+    }
+  }, 600);
+}
+
+function checkLose() {
+  if (gameOver) return;
+  if (allCardsPlaced()) { checkWin(); return; }
+  if (completionPending > 0) return;
+  if (!hasAnyValidMove()) {
+    gameOver = true;
+    setTimeout(triggerLose, 400);
+  }
+}
+
+function triggerLose() {
+  if (document.getElementById('end-overlay').classList.contains('show')) return;
+  const livesLeft = 9 - attempts;
+  const detail = `${completed.length}/${CATS_PER_GAME} categories completed`;
+  if (attempts <= 7) {
+    showOverlay({
+      title: 'Try again? 🐾',
+      titleClass: 'lose-title',
+      sub: `${livesLeft} ${livesLeft === 1 ? 'life' : 'lives'} remaining`,
+      detail,
+      buttons: [
+        { label: '↺ Restart', action: () => { hideOverlay(); restartGame(); } },
+        { label: 'New Game', action: newGame },
+      ],
+    });
+  } else if (attempts === 8) {
+    showOverlay({
+      title: 'On your last life! 🙀',
+      titleClass: 'lose-title',
+      sub: 'Try again?',
+      detail,
+      buttons: [
+        { label: '↺ Restart', action: () => { hideOverlay(); restartGame(); } },
+        { label: 'New Game', action: newGame },
+      ],
+    });
+  } else {
+    showOverlay({
+      title: 'Out of lives. 😿',
+      titleClass: 'lose-title',
+      sub: `${completed.length}/${CATS_PER_GAME} categories completed`,
+      detail: null,
+      buttons: [{ label: 'New Game', action: newGame }],
+    });
+  }
+}
+
+// ─── CLICK HANDLERS ──────────────────────────────────────────────────────────
+
+function onStock() { deselect(); drawFromStock(); }
+
+function onWaste() {
+  if (!waste.length) return;
+  if (selected&&selected.from==='waste') { deselect(); return; }
+  const card=waste[waste.length-1].card;
+  selected={from:'waste',card,run:[card]};
+  render(); setMsg(`Selected: ${card.name}`);
+}
+
+function onFoundation(i) { if (selected) doPlaceFoundation(i); }
+
+function onTableauCard(ci,idx) {
+  const entry=tableau[ci][idx];
+  if (!entry.faceUp) { setMsg('That card is face down.'); return; }
+  if (selected) {
+    if (selected.from==='tableau'&&selected.col===ci&&selected.idx===idx) { deselect(); return; }
+    doPlaceTableau(ci); return;
+  }
+  if (!isSameCatRun(ci,idx)) {
+    setMsg('Cards above are a different category — grab from a same-category run.');
+    return;
+  }
+  const run=tableau[ci].slice(idx).map(e=>e.card);
+  selected={from:'tableau',col:ci,idx,card:entry.card,run};
+  render();
+  setMsg(run.length>1?`Selected ${run.length} cards (${entry.card.name}…)`:`Selected: ${entry.card.name}`);
+}
+
+function onEmptyCol(ci) { if (selected) doPlaceTableau(ci); }
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+
+function makeCard(card,faceUp,isSel,extraClass) {
+  const el=document.createElement('div');
+  el.className='card'+(faceUp?' face-up':'')+(isSel?' selected':'')+(extraClass?' '+extraClass:'');
+
+  if (!faceUp) {
+    const b=document.createElement('div'); b.className='card-back'; el.appendChild(b); return el;
+  }
+
+  if (card.type==='foundation') {
+    const inner=document.createElement('div'); inner.className='card-foundation-label';
+    inner.style.background=`linear-gradient(135deg,${card.color},color-mix(in srgb,${card.color} 60%,#000))`;
+    if (card.isEmoji) {
+      const cat=activeCategories.find(c=>c.id===card.cat);
+      const emojiEl=document.createElement('div'); emojiEl.className='found-emoji';
+      emojiEl.textContent=cat?cat.cards[0]:'';
+      const nm=document.createElement('div'); nm.className='card-name';
+      setName(nm, card.name);
+      inner.appendChild(emojiEl); inner.appendChild(nm);
+    } else {
+      const nm=document.createElement('div'); nm.className='card-name';
+      setName(nm, card.name);
+      inner.appendChild(nm);
+    }
+    el.appendChild(inner); return el;
+  }
+
+  if (card.isEmoji) {
+    const face=document.createElement('div'); face.className='card-emoji';
+    const g=document.createElement('div');
+    g.className='card-emoji-glyph'+(isFlag(card.name)?' flag':'');
+    g.textContent=card.name;
+    face.appendChild(g); el.appendChild(face); return el;
+  }
+
+  // Word card
+  const face=document.createElement('div'); face.className='card-face';
+  const nm=document.createElement('div'); nm.className=nameClass(card.name);
+  setName(nm, card.name);
+  face.appendChild(nm); el.appendChild(face); return el;
+}
+
+function render() {
+  document.getElementById('attempt-counter').textContent=`Attempt ${attempts}`;
+
+  const rc=document.getElementById('redeal-counter');
+  rc.textContent=`↺ ${redealsLeft}`;
+  rc.className= redealsLeft===0 ? 'empty' : redealsLeft<=1 ? 'warn' : '';
+
+  // Stock
+  const sEl=document.getElementById('stock'); sEl.innerHTML='';
+  if (stock.length) {
+    const c=document.createElement('div'); c.className='card';
+    const b=document.createElement('div'); b.className='card-back';
+    c.appendChild(b); c.addEventListener('click',onStock); sEl.appendChild(c);
+  } else if (waste.length&&redealsLeft>0) {
+    const s=document.createElement('div'); s.className='pile-slot';
+    s.innerHTML=`↺<br><span style="font-size:0.5rem">${redealsLeft} left</span>`;
+    s.addEventListener('click',onStock); sEl.appendChild(s);
+  } else {
+    const s=document.createElement('div'); s.className='pile-slot depleted';
+    s.innerHTML=waste.length?'✕<br><span style="font-size:0.5rem">no redeals</span>':'Empty';
+    sEl.appendChild(s);
+  }
+
+  // Waste fan
+  const fanEl=document.getElementById('waste-fan'); fanEl.innerHTML='';
+  if (!waste.length) {
+    const s=document.createElement('div'); s.className='pile-slot'; s.textContent='Waste';
+    s.style.position='absolute'; s.style.inset='0';
+    fanEl.appendChild(s);
+  } else {
+    const show=waste.slice(-Math.min(3,waste.length));
+    show.forEach((entry,i)=>{
+      const isTop=(i===show.length-1);
+      const isSel=isTop&&selected&&selected.from==='waste';
+      const c=makeCard(entry.card,true,isSel,isTop?'':'waste-ghost');
+      c.style.position='absolute'; c.style.top='0';
+      c.style.left=(i*7)+'px'; c.style.zIndex=String(i+1);
+      if (isTop) c.addEventListener('click',onWaste);
+      fanEl.appendChild(c);
+    });
+  }
+
+  // Completed chips
+  const cRow=document.getElementById('completed-row'); cRow.innerHTML='';
+  for (const c of completed) {
+    const chip=document.createElement('div'); chip.className='completed-chip';
+    chip.style.background=c.color; chip.textContent='✓ '+c.label;
+    cRow.appendChild(chip);
+  }
+
+  // Foundations
+  const fEl=document.getElementById('foundation-row'); fEl.innerHTML='';
+  for (let i=0;i<4;i++) {
+    const slot=foundations[i];
+    if (!slot||!slot.cards.length) {
+      const s=document.createElement('div'); s.className='pile-slot';
+      s.innerHTML='Foundation<br><span style="font-size:0.5rem;opacity:0.6">drop here</span>';
+      s.addEventListener('click',()=>onFoundation(i)); fEl.appendChild(s);
+    } else {
+      const wrap=document.createElement('div'); wrap.className='foundation-wrap';
+      const top=slot.cards[slot.cards.length-1];
+      const c=makeCard(top,true,false,'');
+      c.addEventListener('click',()=>onFoundation(i));
+      const badge=document.createElement('div'); badge.className='foundation-badge';
+      const cat=activeCategories.find(cc=>cc.id===slot.cat);
+      badge.textContent=`${slot.cards.length}/${cat.cards.length+1}`;
+      wrap.appendChild(c); wrap.appendChild(badge); fEl.appendChild(wrap);
+    }
+  }
+
+  // Tableau
+  const tEl=document.getElementById('tableau'); tEl.innerHTML='';
+  for (let ci=0;ci<NUM_COLS;ci++) {
+    const col=tableau[ci];
+    const colEl=document.createElement('div'); colEl.className='tableau-col';
+    if (!col.length) {
+      const s=document.createElement('div'); s.className='pile-slot';
+      s.addEventListener('click',()=>onEmptyCol(ci)); colEl.appendChild(s);
+    } else {
+      col.forEach((entry,idx)=>{
+        const isSelStart=selected&&selected.from==='tableau'&&selected.col===ci&&selected.idx===idx;
+        const isSelPart =selected&&selected.from==='tableau'&&selected.col===ci&&idx>selected.idx;
+        const isSel=isSelStart||isSelPart;
+        const isUnselectable=entry.faceUp&&!isSameCatRun(ci,idx);
+        const c=makeCard(entry.card,entry.faceUp,isSel,isUnselectable?'unselectable':'');
+        c.addEventListener('click',e=>{ e.stopPropagation(); onTableauCard(ci,idx); });
+        colEl.appendChild(c);
+      });
+    }
+    tEl.appendChild(colEl);
+  }
+}
+
+function setMsg(text) {
+  document.getElementById('msg').textContent=text;
+  if (text) setTimeout(()=>{
+    if (document.getElementById('msg').textContent===text)
+      document.getElementById('msg').textContent='';
+  },2500);
+}
+
+document.getElementById('undo-btn').addEventListener('click',undo);
+document.getElementById('restart-btn').addEventListener('click',restartGame);
+document.getElementById('new-btn').addEventListener('click',newGame);
+
+// ─── SETTINGS PANEL ──────────────────────────────────────────────────────────
+
+document.getElementById('settings-btn').addEventListener('click', () => {
+  document.getElementById('settings-panel').classList.toggle('open');
+});
+
+function updateToggle(id, on) {
+  const btn = document.getElementById(id);
+  btn.textContent = on ? 'On' : 'Off';
+  btn.className = 'toggle-btn ' + (on ? 'on' : 'off');
+}
+
+document.getElementById('music-toggle') && document.getElementById('music-toggle').addEventListener('click', () => {
+  Settings.music = !Settings.music;
+  updateToggle('music-toggle', Settings.music);
+  Audio.setMusicEnabled(Settings.music);
+});
+
+document.getElementById('sfx-toggle').addEventListener('click', () => {
+  Settings.sfx = !Settings.sfx;
+  updateToggle('sfx-toggle', Settings.sfx);
+});
+
+// Start music on first user interaction (browser autoplay policy)
+// Music removed — placeholder for future use
+
+// ─── TOUCH DELEGATION ────────────────────────────────────────────────────────
+// Mobile Chrome doesn't reliably fire click on dynamic elements.
+// We delegate touchend from stable containers and map to the right handler.
+
+(function setupTouch() {
+  let t0x=0, t0y=0;
+
+  function isTap(e) {
+    const t=e.changedTouches[0];
+    return Math.abs(t.clientX-t0x)<10 && Math.abs(t.clientY-t0y)<10;
+  }
+
+  document.addEventListener('touchstart', e=>{
+    t0x=e.touches[0].clientX;
+    t0y=e.touches[0].clientY;
+  }, {passive:true});
+
+  document.addEventListener('touchend', e=>{
+    if (!isTap(e)) return;
+    const target=e.target;
+
+    // Find the closest meaningful element
+    const card=target.closest('.card');
+    const slot=target.closest('.pile-slot');
+
+    // Stock pile
+    if (document.getElementById('stock').contains(target)) {
+      if (!card || card.classList.contains('waste-ghost')) return;
+      e.preventDefault(); onStock(); return;
+    }
+
+    // Stock slot (flip/redeal)
+    if (slot && document.getElementById('stock').contains(slot)) {
+      e.preventDefault(); onStock(); return;
+    }
+
+    // Waste fan
+    if (document.getElementById('waste-fan').contains(target)) {
+      if (card && !card.classList.contains('waste-ghost')) {
+        e.preventDefault(); onWaste();
+      }
+      return;
+    }
+
+    // Foundation slots
+    const fRow=document.getElementById('foundation-row');
+    if (fRow.contains(target)) {
+      const wrap=target.closest('.foundation-wrap');
+      const fSlot=target.closest('.pile-slot');
+      // find which foundation index
+      const children=[...fRow.children];
+      const el=wrap||fSlot;
+      if (!el) return;
+      const i=children.indexOf(el);
+      if (i>=0) { e.preventDefault(); onFoundation(i); }
+      return;
+    }
+
+    // Tableau
+    const tEl=document.getElementById('tableau');
+    if (tEl.contains(target)) {
+      const colEl=target.closest('.tableau-col');
+      if (!colEl) return;
+      const ci=[...tEl.children].indexOf(colEl);
+      if (ci<0) return;
+      if (!card) {
+        // Tapped empty column slot
+        e.preventDefault(); onEmptyCol(ci); return;
+      }
+      // Find card index within column
+      const cards=[...colEl.querySelectorAll('.card')];
+      const idx=cards.indexOf(card);
+      if (idx>=0) { e.preventDefault(); onTableauCard(ci,idx); }
+    }
+  }, {passive:false});
+})();
+
+newGame();
+</script>
+</body>
+</html>
